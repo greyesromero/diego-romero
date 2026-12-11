@@ -1,4 +1,4 @@
-# Contrataciones públicas de Guatemala — Shiny (shinylive) app
+# Guatecompras Data Project — Shiny (shinylive) app
 
 Interactive app on GuateCompras data. It runs entirely in the visitor's browser
 via **shinylive** (WebAssembly) — no R server required — so it is a folder of
@@ -40,6 +40,33 @@ period, contractor view, year slider, "strongest links" slider.
   adjudicados*, *Prescindidos*, *Suspendidos* and *Otros* (still open: vigente /
   evaluación), plus totals and the single-bidder line.
 - Bilingual like the rest of the app.
+
+- **Histogram under the map:** number of municipalities in each of the 7 bars = the 6
+  colour bins plus a grey "Sin datos / No data" bar (municipalities with no awarded
+  licitaciones or cotizaciones in the selected years). It follows the year selector
+  and always adds up to 340.
+
+### Tabs
+Three browser-style tabs (CSS in `app.R`): **Buyer–contractor network**, **Municipal
+Procurement** (map, histogram, table) and **Definitions**. The Definitions tab holds the
+single-bidder definition and one entry per procurement modality, in `MODALITIES` /
+`MODALITIES_OTHER` in `app.R` (Spanish + English). Texts paraphrase the Ley de
+Contrataciones del Estado (Decreto 57-92, text with reforms through Decreto 9-2015, from
+the Contraloría PDF) and cite articles; **re-check the amounts (Q10,000 / Q90,000 / Q900,000)
+if the law is reformed** (a replacement bill was pending in Congress in late 2026).
+The modality names are GuateCompras' own labels from the open data.
+
+### Footer
+Every page ends with a bilingual "Fuente de los datos / Data source" note (GuateCompras
+OCDS data via the Open Contracting Partnership registry, OCHA/CONRED boundaries, monthly
+refresh, last-updated date and period, "not official" disclaimer, author). Its text is
+`footer_ui()` in `app.R`; the dates come from the data, so they update on every refresh.
+
+### Name
+The app is called **Guatecompras Data Project** in three places: the website menu
+(`_data/navigation.yml` in the website repo), the header inside the app, and the browser
+tab title (set after each export by `scripts/inject_beacon.py`, which also re-adds the
+analytics beacon). The page address stays `/procurement-network/` so old links work.
 
 ### Definitions used by the map
 - **Municipality = the buying municipalidad**, not where the project is built.
