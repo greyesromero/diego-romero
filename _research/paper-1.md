@@ -1,5 +1,5 @@
 ---
-title: "Bureaucratic Capacity and Favoritism in Public Procurement."
+title: "Bureaucratic Capacity and Political Favoritism in Public Procurement."
 category: corruption
 collection: research
 order: 1

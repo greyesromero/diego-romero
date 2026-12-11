@@ -1,5 +1,5 @@
 ---
-title: "Autocratization and Media Responses to Government Repression of Journalism: Machine Learning Evidence from Tanzania."
+title: "Autocratization and Media Responses to Government Repression: Machine Learning Evidence from Tanzania."
 category: machine
 collection: research
 order: 12

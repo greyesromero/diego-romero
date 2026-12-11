@@ -1,10 +1,10 @@
 ---
-title: "Bribery, Service Quality and Attitudes Towards Government"
+title: "Exposure to Corruption and Perceptions of State Capacity."
 category: corruption
 collection: research
 order: 4
 paperurl: 
-citation: "Citizens’ exposure to corruption in public service delivery has hitherto been associated with negative attitudes towards government. This paper argues that the two components of corruption experiences, namely whether a payment is required and whether an illegal advantage is granted, affect citizen’s perceptions of state capacity in different ways. The act of paying a public official informs a citizen of the state’s inability to prevent its workers from engaging in corruption. In contrast, the experience of obtaining illegal advantages from public officials informs a citizen of the state’s ability to provide expedited service delivery. To test the implications of this argument, I rely on data from a large household survey conducted in Guatemala. The findings show that, experiencing extortion by public officials has a negative effect on individuals’ perceptions of the government’s capacity to provide services. Furthermore, exposure to illegal advantages obtained through favor exchanges positively impacts perceptions of state capacity, while bribery, defined as an exchange of money for access to illegal advantages, has no effect on such perceptions."
+citation: "Citizens’ exposure to corruption in public service delivery has hitherto been associated with negative attitudes towards government. This paper argues that the two components of corruption experiences, namely whether a payment is required and whether a privilege is granted, affect citizen’s perceptions of state capacity in different ways. The former informs a citizen of the state’s inability to malfeasance. In contrast, the latter shows the state’s ability to provide expedited service delivery. To test the implications of this argument I rely on data from two large household survey conducted in Guatemala in 2019 and 2022. The findings show that, experiencing extortion by public officials has a negative effect on individuals’ perceptions of capacity. Obtaining illicit advantages through favor exchanges positively impacts perceptions of capacity. On the other hand, participation in bribery, a collusive form of petty corruption that entails the exchange of money for access to illicit advantages, has no effect on such perceptions."
 ---
 
 *Working paper.*

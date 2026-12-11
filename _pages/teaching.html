@@ -7,6 +7,8 @@ author_profile: true
 
 {% include base_path %}
 
+<div class="compact-list">
+
 {% assign sorted_teaching = site.teaching | sort: "order" %}
 {% if site.publication_category %}
   {% for category in site.publication_category  %}
@@ -28,3 +30,4 @@ author_profile: true
   {% endfor %}
 {% endif %}
 
+</div>

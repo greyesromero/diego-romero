@@ -1,5 +1,5 @@
 ---
-title: "Incentives, Audits, and Procurement: Evidence from a District-Level Field Experiment in Ghana."
+title: "Incentives, Audits and Procurement: Evidence from a District-Level Field Experiment in Ghana."
 category: corruption
 collection: research
 order: 2
