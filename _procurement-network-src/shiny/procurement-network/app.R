@@ -1,5 +1,5 @@
 # =============================================================================
-# Contrataciones públicas de Guatemala — GuateCompras
+# Guatecompras Data Project (Contrataciones públicas de Guatemala)
 #
 # Runs in-browser via shinylive / WebAssembly. Two tabs:
 #
@@ -71,6 +71,15 @@ fmt_my <- function(d, lang) {
   else paste(c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
                "septiembre", "octubre", "noviembre", "diciembre")[m], "de", y)
 }
+# "10 de diciembre de 2026" / "December 10, 2026"
+fmt_date <- function(d, lang) {
+  lt <- as.POSIXlt(d); day <- lt$mday
+  if (lang == "en") paste0(month.name[lt$mon + 1L], " ", day, ", ", lt$year + 1900L)
+  else paste(day, "de", c("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+                          "septiembre", "octubre", "noviembre", "diciembre")[lt$mon + 1L],
+             "de", lt$year + 1900L)
+}
+N_MUNI <- uniqueN(MAP$stats$pcode)     # municipalities that appear in the map data
 DATA_FROM  <- NET$date_range[1]; DATA_TO <- NET$date_range[2]
 DATA_BUILT <- substr(NET$built_at, 1, 10)
 DATA_COMPLETE <- as.Date(paste0(COMPLETE_FROM, "-01-01"))
@@ -130,7 +139,7 @@ MODES <- c("main", "contractors")
 # ============================== I18N =======================================
 I18N <- list(
   es = list(
-    title = "Contrataciones públicas de Guatemala — GuateCompras",
+    title = "Guatecompras Data Project",
     btn_main = "Compradores y Contratistas",
     btn_period = "Periodo presidencial",
     btn_contractors = "Contratistas",
@@ -172,16 +181,15 @@ I18N <- list(
     tip_contractors = "Escriba para buscar y seleccione uno o más contratistas para ver de qué compradores recibieron adjudicaciones.",
     tip_topn = "Número máximo de vínculos a dibujar, ordenados de mayor a menor número de adjudicaciones. Súbalo para ver más relaciones (puede ser más lento).",
     # --- tabs and map -------------------------------------------------------
-    tab_net = "Red compradores–contratistas", tab_map = "Mapa municipal",
-    map_desc = paste("Mapa municipal: cada municipio está coloreado según el porcentaje de",
+    tab_net = "Red compradores–contratistas", tab_map = "Contrataciones municipales",
+    tab_defs = "Definiciones",
+    map_desc = paste("Contrataciones municipales: cada municipio está coloreado según el porcentaje de",
       "licitaciones y cotizaciones adjudicadas por su municipalidad en las que participó un",
       "solo oferente. Haga clic en un municipio para ver cuántos procedimientos tuvo en cada",
       "modalidad y cuántos fracasaron."),
     map_year_label = "Años de publicación del concurso:",
     tip_map_year = "Elija un año (mueva los dos extremos al mismo año) o un rango de años. El año es el de publicación del concurso en GuateCompras.",
-    map_note = paste("El municipio es el de la municipalidad compradora, no el lugar donde se",
-      "ejecuta el proyecto. «Un solo oferente» = una sola empresa presentó oferta. Solo se",
-      "incluyen compras de municipalidades."),
+    map_note = "Solo se incluyen compras de municipalidades.",
     map_legend = "% de licitaciones y cotizaciones adjudicadas con un solo oferente",
     map_no_data = "Sin licitaciones ni cotizaciones adjudicadas en el periodo",
     map_popup = "Con un solo oferente",
@@ -197,13 +205,14 @@ I18N <- list(
       "concursos todavía en proceso (vigentes o en evaluación)."),
     map_empty = "Esta municipalidad no publicó concursos en el periodo elegido.",
     updated = "Datos actualizados el",
+    hist_title = "Número de municipios según el % de licitaciones y cotizaciones adjudicadas con un solo oferente",
     pre2020_note = paste("Aviso: los años anteriores a 2020 están incompletos. Los datos abiertos",
       "de GuateCompras comienzan en 2020; esos años solo incluyen concursos anteriores que se",
       "actualizaron o terminaron después (2019 tiene una pequeña fracción de un año completo y",
       "2015–2018 casi nada), y la mayoría son compras directas. No son comparables con 2020 en adelante.")
   ),
   en = list(
-    title = "Public procurement in Guatemala — GuateCompras",
+    title = "Guatecompras Data Project",
     btn_main = "Buyers & Contractors",
     btn_period = "Presidential period",
     btn_contractors = "Contractors",
@@ -244,16 +253,15 @@ I18N <- list(
     tip_contractors = "Type to search and select one or more contractors to see which buyers awarded them contracts.",
     tip_topn = "Maximum number of links to draw, ordered from most to fewest awards. Increase it to see more relationships (may be slower).",
     # --- tabs and map -------------------------------------------------------
-    tab_net = "Buyer–contractor network", tab_map = "Municipal map",
-    map_desc = paste("Municipal map: each municipality is coloured by the percentage of",
+    tab_net = "Buyer–contractor network", tab_map = "Municipal Procurement",
+    tab_defs = "Definitions",
+    map_desc = paste("Municipal Procurement: each municipality is coloured by the percentage of",
       "licitaciones and cotizaciones awarded by its municipality that received a bid from a",
       "single firm. Click a municipality to see how many procedures it ran under each",
       "modality and how many failed."),
     map_year_label = "Years the tender was published:",
     tip_map_year = "Pick one year (move both handles to the same year) or a range of years. The year is when the tender was published on GuateCompras.",
-    map_note = paste("The municipality is the buying municipalidad, not where the project is",
-      "carried out. \"Single bidder\" = only one firm submitted a bid. Only purchases by",
-      "municipalidades are included."),
+    map_note = "Only purchases by municipalidades are included.",
     map_legend = "% of awarded licitaciones and cotizaciones with a single bidder",
     map_no_data = "No awarded licitaciones or cotizaciones in the period",
     map_popup = "Single bidder",
@@ -270,6 +278,7 @@ I18N <- list(
       "in progress (open or under evaluation). Modality names are the official Spanish ones."),
     map_empty = "This municipality published no tenders in the selected period.",
     updated = "Data updated on",
+    hist_title = "Number of municipalities by % of awarded licitaciones and cotizaciones with a single bidder",
     pre2020_note = paste("Warning: years before 2020 are incomplete. GuateCompras' open data start",
       "in 2020; those years only contain older tenders that were updated or finished later",
       "(2019 holds a small fraction of a full year and 2015–2018 almost nothing), and most are",
@@ -277,64 +286,304 @@ I18N <- list(
   )
 )
 
-# Top description, per language. The lead sentence is always visible; the data
-# source and legend paragraphs are tucked into a collapsible <details> so the
-# header stays compact on small (laptop) screens.
+# Top description, per language: one lead sentence. Where the data come from is in
+# the page footer; how to read the graph is in the description under the view buttons.
 desc_ui <- function(lang) {
   if (lang == "en") {
-    tagList(
-      tags$p(class = "app-sub",
-        "This app visualizes Guatemala's public-procurement network as a bipartite ",
-        "graph linking government buyers to the contractors (suppliers) that were ",
-        "awarded contracts. Each link connects a buyer to a contractor it awarded ",
-        "at least one contract to."),
-      tags$details(class = "app-details",
-        tags$summary("More about the data and how to read the graph"),
-        tags$p(class = "app-sub",
-          "The data come from ", tags$b("GuateCompras"), ", Guatemala's public ",
-          "procurement system (Sistema de Información de Contrataciones y Adquisiciones ",
-          "del Estado), published under the ", tags$b("Open Contracting Data Standard (OCDS)"),
-          ". They cover awards recorded ",
-          tags$b(paste("between", fmt_my(max(DATA_FROM, DATA_COMPLETE), "en"), "and", fmt_my(DATA_TO, "en"))),
-          " (based on the winning bid date)", pre_txt_en, ". Data updated on ", DATA_BUILT, ". To download ",
-          "the data directly, visit the open data portal of GuateCompras and the Ministry ",
-          "of Public Finance: ", tags$a(href = DL_URL, DL_URL, target = "_blank"), "."),
-        tags$p(class = "app-sub",
-          tags$b("Edge thickness"), " = number of awards; ", tags$b("node size"),
-          " = total awards the entity is involved in; ", tags$b("buyer color"),
-          " indicates its type (Ministries, Municipalities, or Other entities). ",
-          "Hover over a link or node to see the total awarded value (GTQ).")))
+    tags$p(class = "app-sub",
+      "This app visualizes Guatemala's public-procurement network as a bipartite ",
+      "graph linking government buyers to the contractors (suppliers) that were ",
+      "awarded contracts. Each link connects a buyer to a contractor it awarded ",
+      "at least one contract to.")
   } else {
-    tagList(
-      tags$p(class = "app-sub",
-        "Esta aplicación visualiza la red de contrataciones públicas de Guatemala ",
-        "como un grafo bipartito que conecta a las entidades compradoras del Estado ",
-        "con los contratistas (proveedores) que obtuvieron adjudicaciones. Cada ",
-        "vínculo une a un comprador con un contratista al que le adjudicó al menos ",
-        "un contrato."),
-      tags$details(class = "app-details",
-        tags$summary("Más información sobre los datos y cómo leer el grafo"),
-        tags$p(class = "app-sub",
-          "Los datos provienen de ", tags$b("GuateCompras"), ", el Sistema de ",
-          "Información de Contrataciones y Adquisiciones del Estado de Guatemala, ",
-          "publicados bajo el ", tags$b("Estándar de Datos de Contrataciones Abiertas (OCDS)"),
-          ". Incluyen las adjudicaciones registradas ",
-          tags$b(paste("entre", fmt_my(max(DATA_FROM, DATA_COMPLETE), "es"), "y", fmt_my(DATA_TO, "es"))),
-          " (según la fecha de la oferta ganadora)", pre_txt_es, ". Datos actualizados el ", DATA_BUILT,
-          ". Para descargar directamente los datos, ingrese al portal de datos abiertos ",
-          "de GuateCompras y el Ministerio de Finanzas Públicas: ",
-          tags$a(href = DL_URL, DL_URL, target = "_blank"), "."),
-        tags$p(class = "app-sub",
-          tags$b("Grosor del vínculo"), " = número de adjudicaciones; ",
-          tags$b("tamaño del nodo"), " = total de adjudicaciones en que participa la ",
-          "entidad; el ", tags$b("color del comprador"), " indica su tipo (Ministerios, ",
-          "Municipalidades u Otras entidades). Pase el cursor sobre un vínculo o nodo ",
-          "para ver el valor total adjudicado (GTQ).")))
+    tags$p(class = "app-sub",
+      "Esta aplicación visualiza la red de contrataciones públicas de Guatemala ",
+      "como un grafo bipartito que conecta a las entidades compradoras del Estado ",
+      "con los contratistas (proveedores) que obtuvieron adjudicaciones. Cada ",
+      "vínculo une a un comprador con un contratista al que le adjudicó al menos ",
+      "un contrato.")
   }
+}
+
+# "How to read the graph" bullets, shown under the view buttons (both views).
+read_bullets <- function(lang) {
+  if (lang == "en") tags$ul(class = "read-list",
+    tags$li(tags$b("Edge thickness"), " = number of awards."),
+    tags$li(tags$b("Node size"), " = total awards the entity is involved in."),
+    tags$li(tags$b("Buyer color"), " indicates its type (Ministries, Municipalities, or Other entities)."),
+    tags$li("Hover over a link or node to see the total awarded value (GTQ)."))
+  else tags$ul(class = "read-list",
+    tags$li(tags$b("Grosor del vínculo"), " = número de adjudicaciones."),
+    tags$li(tags$b("Tamaño del nodo"), " = total de adjudicaciones en que participa la entidad."),
+    tags$li(tags$b("Color del comprador"), " indica su tipo (Ministerios, Municipalidades u Otras entidades)."),
+    tags$li("Pase el cursor sobre un vínculo o nodo para ver el valor total adjudicado (GTQ)."))
+}
+
+# ---- Definitions tab -------------------------------------------------------
+# One entry per procurement modality as GuateCompras labels it in the open data.
+# Definitions paraphrase the Ley de Contrataciones del Estado (LCE, Decreto 57-92 del
+# Congreso, text with reforms through Decreto 9-2015). `art` = article(s) of the LCE.
+# Order = most frequent in the data first.
+MODALITIES <- list(
+  list(key = "Licitación Pública", art = "Arts. 17, 31, 32 y 38 LCE",
+       en_name = "Public tender (licitación pública)",
+       es = paste("Procedimiento competitivo que la ley exige cuando el monto total de la compra o contratación",
+                  "excede de Q900,000, salvo los casos de excepción. Se hace con bases de licitación y una junta",
+                  "que califica las ofertas. Si se presenta un solo oferente, la junta puede adjudicarle si su",
+                  "oferta cumple las bases y conviene al Estado; en caso contrario puede abstenerse de adjudicar",
+                  "(Art. 31). Si no se presenta ninguno, se prorroga el plazo y, de persistir la ausencia, la",
+                  "autoridad puede hacer una compra directa (Art. 32)."),
+       en = paste("Competitive procedure required by law when the total value of the purchase or contract exceeds",
+                  "Q900,000, except for the exception cases. It runs on tender documents and a panel that scores",
+                  "the offers. If only one bidder shows up, the panel may award to it when its offer meets the",
+                  "requirements and is in the State's interest; otherwise it may decline to award (Art. 31).",
+                  "If no one bids, the deadline is extended and, if there are still no bids, the authority may",
+                  "make a direct purchase (Art. 32).")),
+  list(key = "Cotización", art = "Arts. 38 y 39 LCE",
+       en_name = "Quotation procedure (cotización)",
+       es = paste("Procedimiento para compras o contrataciones de más de Q90,000 y hasta Q900,000. Consiste en",
+                  "solicitar, mediante concurso público en GuateCompras, ofertas firmes a proveedores legalmente",
+                  "establecidos. Debe mediar un plazo mínimo de ocho días hábiles entre la publicación de la",
+                  "convocatoria y la recepción de ofertas."),
+       en = paste("Procedure for purchases or contracts above Q90,000 and up to Q900,000. The entity requests firm",
+                  "offers from legally established suppliers through a public call on GuateCompras. At least eight",
+                  "business days must pass between publishing the call and receiving offers.")),
+  list(key = "Compra Directa con Oferta Electrónica", art = "Art. 43 inciso b) LCE",
+       en_name = "Direct purchase with electronic offer",
+       es = paste("Adquisición, sin licitación ni cotización, por montos mayores de Q10,000 y hasta Q90,000. Se",
+                  "hace mediante una oferta electrónica publicada en GuateCompras, con al menos un día hábil entre",
+                  "la publicación y la recepción de ofertas. Se adjudica considerando el precio, la calidad y las",
+                  "demás condiciones definidas en la oferta."),
+       en = paste("Purchase without a licitación or cotización, for amounts above Q10,000 and up to Q90,000. It is",
+                  "done through an electronic offer published on GuateCompras, with at least one business day",
+                  "between publication and receipt of offers. The award considers price, quality and the other",
+                  "conditions set in the offer.")),
+  list(key = "Adquisición Directa por Ausencia de Oferta", art = "Art. 32 LCE",
+       en_name = "Direct purchase for lack of offers",
+       es = paste("Compra directa que la autoridad puede hacer cuando a una licitación no concurre ningún oferente,",
+                  "incluso después de prorrogar el plazo para recibir ofertas."),
+       en = paste("Direct purchase the authority may make when a licitación receives no bids, even after the",
+                  "deadline for offers has been extended.")),
+  list(key = "Procedimientos Regulados por el artículo 44 LCE (Casos de Excepción)", art = "Art. 44 LCE",
+       en_name = "Procedures under Art. 44 (exception cases)",
+       es = paste("Casos en que no se exige licitación ni cotización: situaciones derivadas de estados de excepción;",
+                  "compra directa de vacunas y medicamentos por el Ministerio de Salud y el IGSS al amparo de",
+                  "convenios internacionales; adquisiciones en el extranjero; ciertas compras del Banco de",
+                  "Guatemala (acuñación de moneda, billetes); contratación de servicios técnicos y profesionales",
+                  "individuales; y compras del Tribunal Supremo Electoral vinculadas a procesos electorales."),
+       en = paste("Cases where neither a licitación nor a cotización is required: situations arising from declared",
+                  "states of exception; direct purchase of vaccines and medicines by the Ministry of Health and",
+                  "IGSS under international agreements; purchases abroad; certain Bank of Guatemala purchases",
+                  "(coinage, banknotes); hiring of individual technical and professional services; and Supreme",
+                  "Electoral Tribunal purchases tied to elections.")),
+  list(key = "Arrendamiento o Adquisición de Bienes Inmuebles", art = "Art. 43 inciso e) LCE",
+       en_name = "Lease or purchase of real estate",
+       es = paste("Alquiler de inmuebles cuando la entidad no los tiene, los tiene en cantidad insuficiente o en",
+                  "condiciones inadecuadas; debe justificarse la necesidad y que el precio sea razonable respecto",
+                  "al mercado. También cubre la compra de inmuebles indispensables por su ubicación que solo puede",
+                  "vender una persona, a un precio no mayor al avalúo del Ministerio de Finanzas Públicas."),
+       en = paste("Renting property when the entity has none, too little, or unsuitable premises; the need must be",
+                  "justified and the price reasonable relative to the market. It also covers buying property that",
+                  "is indispensable because of its location and can be bought from only one person, at no more",
+                  "than the Ministry of Public Finance's appraisal.")),
+  list(key = "Arrendamientos por Cotización / por Licitación Pública", art = "Art. 43 inciso d) LCE",
+       en_name = "Leases by quotation / by public tender",
+       es = paste("Arrendamientos (por ejemplo de equipo o vehículos), que la ley somete a la modalidad de",
+                  "cotización; GuateCompras también registra una variante por licitación pública. Las bases deben",
+                  "indicar, entre otros, el valor de compra del bien, el valor total del contrato, las rentas",
+                  "mensuales y las causales de resolución. No puede prorrogarse el plazo contractual."),
+       en = paste("Leases (for example of equipment or vehicles), which the law subjects to the cotización",
+                  "procedure; GuateCompras also records a variant by licitación pública. The bidding documents must",
+                  "state, among other things, the purchase value of the asset, the total contract value, the",
+                  "monthly rent and the grounds for termination. The contract term cannot be extended.")),
+  list(key = "Compra Directa con Oferta Electrónica (Ley de Emergencia COVID-19)", art = "",
+       en_name = "Direct purchase with electronic offer (COVID-19 Emergency Law)",
+       es = paste("Compras directas con oferta electrónica realizadas al amparo de la legislación de emergencia",
+                  "por la pandemia de COVID-19, no de la LCE. GuateCompras las registra con este nombre."),
+       en = paste("Direct purchases with electronic offer made under the COVID-19 emergency legislation, not the",
+                  "LCE itself. GuateCompras records them under this name.")),
+  list(key = "Negociaciones entre Entidades Públicas", art = "Art. 2 LCE",
+       en_name = "Negotiations between public entities",
+       es = paste("Adquisición de bienes y servicios entre dependencias de los organismos del Estado y entre estas y",
+                  "entidades descentralizadas, autónomas, unidades ejecutoras y municipalidades, regulada por el",
+                  "reglamento de la ley."),
+       en = paste("Purchases of goods and services between units of the State's branches, and between them and",
+                  "decentralized or autonomous entities, executing units and municipalities, regulated by the",
+                  "law's regulation.")),
+  list(key = "Adquisiciones con proveedor único", art = "Art. 43 inciso c) LCE",
+       en_name = "Purchases from a sole supplier",
+       es = paste("Se usa cuando el bien o servicio, por su naturaleza y condiciones, solo puede obtenerse de un",
+                  "proveedor. La entidad publica una invitación (Diario Oficial, un diario de mayor circulación y",
+                  "GuateCompras) para que los interesados manifiesten su disposición a ofertar en un plazo máximo",
+                  "de cinco días hábiles. Si nadie se presenta o se presenta uno solo, la autoridad puede contratar",
+                  "con el proveedor único; si hay más de uno, se aplica la modalidad que corresponda."),
+       en = paste("Used when the good or service, by its nature and conditions, can be obtained from only one",
+                  "supplier. The entity publishes an invitation (Official Gazette, a major newspaper and",
+                  "GuateCompras) for interested parties to declare their willingness to bid within at most five",
+                  "business days. If no one or only one shows up, the authority may contract the sole supplier;",
+                  "if more than one does, the applicable modality is used.")),
+  list(key = "Subasta Pública", art = "Art. 89 LCE",
+       en_name = "Public auction",
+       es = paste("Procedimiento para vender (enajenar) bienes del Estado o de sus entidades: inmuebles, muebles o",
+                  "materiales. Es una venta que hace el Estado, no una compra, y se hace con publicidad y",
+                  "concurrencia de oferentes."),
+       en = paste("Procedure for the sale (disposal) of State property or that of its entities: real estate, movables",
+                  "or materials. It is a sale by the State, not a purchase, and is run with publicity and",
+                  "competition among bidders.")),
+  list(key = "Otros (concesiones, Art. 54, convenios y tratados internacionales, donaciones, dragados)", art = "Arts. 1, 43 f), 54 y 95 LCE",
+       en_name = "Other (concessions, Art. 54, international agreements, donations, dredging)",
+       es = paste("Muy pocos casos. Concesión (Art. 95): el Estado autoriza a un particular a construir, operar y",
+                  "administrar una obra o servicio público, por su cuenta y riesgo, a cambio de cobrar a los",
+                  "usuarios. Art. 54: compras de ONG, fideicomisos y otras entidades privadas que administran",
+                  "fondos públicos, que deben publicarse en GuateCompras. Convenios, tratados y donaciones (Art. 1):",
+                  "adquisiciones al amparo de instrumentos internacionales o de fondos de donaciones. Dragado",
+                  "(Art. 43 f): limpieza del fondo de ríos y puertos, que se hace por administración."),
+       en = paste("Very few cases. Concession (Art. 95): the State authorizes a private party to build, operate and",
+                  "manage a public work or service at its own risk in exchange for charging users. Art. 54:",
+                  "purchases by NGOs, trusts and other private entities that manage public funds, which must be",
+                  "published on GuateCompras. International agreements, treaties and donations (Art. 1): purchases",
+                  "under international instruments or donation funds. Dredging (Art. 43 f): cleaning the bed of",
+                  "rivers and ports, which is done by the administration itself."))
+)
+
+# Modalities in the law that the open data do not label separately.
+MODALITIES_OTHER <- list(
+  list(key = "Compra de baja cuantía", art = "Art. 43 inciso a) LCE", en_name = "Low-value purchase (baja cuantía)",
+       es = paste("Adquisición directa por montos de hasta Q10,000, exceptuada de los procesos competitivos. Se",
+                  "publica en GuateCompras una vez recibido el bien o servicio."),
+       en = paste("Direct purchase of up to Q10,000, exempt from competitive processes. It is published on",
+                  "GuateCompras after the good or service is received.")),
+  list(key = "Contrato abierto", art = "Arts. 46 y 46 bis LCE", en_name = "Open contract (contrato abierto)",
+       es = paste("Modalidad coordinada por el Ministerio de Finanzas Públicas (Dirección General de Adquisiciones",
+                  "del Estado) para seleccionar, por concurso público, proveedores de bienes y servicios de uso",
+                  "general y constante, a solicitud de dos o más instituciones. Las entidades compran luego",
+                  "directamente a los proveedores seleccionados. No se hacen contratos abiertos con proveedores únicos."),
+       en = paste("Modality coordinated by the Ministry of Public Finance (Dirección General de Adquisiciones del",
+                  "Estado) to select, through a public tender, suppliers of goods and services of general and",
+                  "constant use, at the request of two or more institutions. Entities then buy directly from the",
+                  "selected suppliers. Open contracts are never made with sole suppliers.")),
+  list(key = "Subasta electrónica inversa", art = "Art. 54 bis LCE", en_name = "Reverse electronic auction",
+       es = paste("Modalidad para bienes y servicios estandarizados, operada en GuateCompras: los postores habilitados",
+                  "pujan en tiempo real a la baja, partiendo de un precio de referencia del INE, y se adjudica al",
+                  "precio más bajo. Solo se autoriza la puja si hay al menos tres postores habilitados."),
+       en = paste("Modality for standardized goods and services, run on GuateCompras: qualified bidders bid downward",
+                  "in real time from an INE reference price, and the award goes to the lowest price. Bidding is",
+                  "authorized only if there are at least three qualified bidders."))
+)
+
+defs_ui <- function(lang) {
+  en <- identical(lang, "en")
+  item <- function(m) {
+    txt <- if (en) m$en else m$es
+    nm  <- if (en) m$en_name else m$key
+    sub <- c(if (en) m$key, if (nzchar(m$art)) m$art)
+    div(class = "def-item",
+        div(span(class = "def-name", nm),
+            if (length(sub)) span(class = "def-art", paste0("  —  ", paste(sub, collapse = " · ")))),
+        if (!is.null(txt)) tags$p(txt))
+  }
+  div(class = "defs",
+    tags$h4(if (en) "Single bidder" else "Un solo oferente"),
+    if (en) tagList(
+      tags$p(HTML(paste0("A tender has a <b>single bidder</b> when exactly one firm submitted a bid in it. ",
+        "In this app the bidders of a tender are the distinct firms with a bid recorded in the ",
+        "GuateCompras open data (the same firm bidding twice counts once; the law allows each person ",
+        "only one offer per tender, Art. 25)."))),
+      tags$p(HTML(paste0("In the <b>map</b>, the share of single-bidder awards is computed over the licitaciones ",
+        "and cotizaciones that were awarded: awarded tenders with exactly one bidder divided by all awarded ",
+        "tenders, for the buying municipalidad and the years selected. In the <b>network</b>, ",
+        "the \"single-bidder contracts\" view keeps only awards from such tenders."))),
+      tags$p("A single bidder is not illegal in itself: for a licitación the law lets the panel award to the only ",
+        "bidder if its offer meets the requirements and suits the State's interest (Art. 31). It is a signal of ",
+        "little competition, which can reflect a thin market, a narrow specification or limited local supply, ",
+        "and does not by itself show wrongdoing."))
+    else tagList(
+      tags$p(HTML(paste0("Un concurso tiene <b>un solo oferente</b> cuando exactamente una empresa presentó oferta. ",
+        "En esta aplicación, los oferentes de un concurso son las empresas distintas con una oferta registrada ",
+        "en los datos abiertos de GuateCompras (una misma empresa que oferta dos veces cuenta una sola vez; la ley ",
+        "permite a cada persona presentar una sola oferta, Art. 25)."))),
+      tags$p(HTML(paste0("En el <b>mapa</b>, la proporción de adjudicaciones con un solo oferente se calcula sobre las ",
+        "licitaciones y cotizaciones adjudicadas: concursos adjudicados con exactamente un oferente dividido entre ",
+        "todos los concursos adjudicados, para la municipalidad compradora y los años seleccionados. En la ",
+        "<b>red</b>, la vista «contratos sin competencia» conserva solo las adjudicaciones de esos concursos."))),
+      tags$p("Un solo oferente no es ilegal en sí mismo: en una licitación la ley permite que la junta adjudique al ",
+        "único oferente si su oferta cumple los requisitos y conviene a los intereses del Estado (Art. 31). Es una ",
+        "señal de poca competencia, que puede reflejar un mercado pequeño, especificaciones muy particulares u ",
+        "oferta local limitada, y no prueba por sí misma una irregularidad.")),
+
+    tags$h4(if (en) "Procurement modalities" else "Modalidades de compra"),
+    tags$p(class = "app-sub", if (en)
+      paste("Names are GuateCompras' own labels for the procurement method. LCE = Ley de Contrataciones del Estado",
+            "(Decreto 57-92 del Congreso), text with reforms through Decreto 9-2015. Amounts are those in that text and",
+            "may change if the law is reformed; the official text prevails. Definitions are summaries, not legal advice.")
+      else paste("Los nombres son los que usa GuateCompras para el método de compra. LCE = Ley de Contrataciones del",
+                 "Estado (Decreto 57-92 del Congreso), texto con reformas hasta el Decreto 9-2015. Los montos son los de ese",
+                 "texto y pueden cambiar si se reforma la ley; prevalece el texto oficial. Las definiciones son resúmenes, no",
+                 "asesoría legal.")),
+    lapply(MODALITIES, item),
+    tags$h4(if (en) "Other modalities in the law (not labelled separately in the data)"
+            else "Otras modalidades de la ley (no aparecen por separado en los datos)"),
+    lapply(MODALITIES_OTHER, item)
+  )
+}
+
+# Bar chart (inline SVG, no extra packages) of how many municipalities fall in each
+# colour bin of the map, plus a grey bar for municipalities with no data.
+map_hist_svg <- function(vals, labels, cols) {
+  W <- 480; H <- 210; x0 <- 10; top <- 24; bottom <- 40
+  n <- length(vals); slot <- (W - 2 * x0) / n; bw <- slot - 8
+  hmax <- H - top - bottom; vmax <- max(vals, 1)
+  bars <- vapply(seq_len(n), function(i) {
+    h <- hmax * vals[i] / vmax; x <- x0 + (i - 1) * slot + 4; y <- H - bottom - h
+    sprintf(paste0('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="%s" stroke="#555" stroke-width="0.6"><title>%s: %d</title></rect>',
+                   '<text x="%.1f" y="%.1f" text-anchor="middle" font-size="13" font-weight="600" fill="#24324a">%d</text>',
+                   '<text x="%.1f" y="%.1f" text-anchor="middle" font-size="11" fill="#57606a">%s</text>'),
+            x, y, bw, h, cols[i], labels[i], vals[i],
+            x + bw / 2, y - 4, vals[i],
+            x + bw / 2, H - bottom + 15, labels[i])
+  }, "")
+  HTML(sprintf('<svg viewBox="0 0 %d %d" style="width:100%%;height:auto;" role="img">%s<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#8a8a8a"/></svg>',
+               W, H, paste(bars, collapse = ""), x0, H - bottom, W - x0, H - bottom))
+}
+
+# Page footer: where the data come from (per language; dates come from the data).
+# Built as ONE string: separate Shiny children would get stray spaces around links.
+footer_ui <- function(lang) {
+  pre <- as.integer(format(DATA_FROM, "%Y")) < COMPLETE_FROM
+  per <- paste(fmt_my(max(DATA_FROM, DATA_COMPLETE), lang), "–", fmt_my(DATA_TO, lang))
+  a <- function(url, txt) sprintf('<a href="%s" target="_blank">%s</a>', url, txt)
+  l1 <- a("https://ocds.guatecompras.gt/descarga-datos", "ocds.guatecompras.gt/descarga-datos")
+  l2 <- a("https://data.open-contracting.org/en/publication/142", "data.open-contracting.org")
+  upd <- fmt_date(as.Date(DATA_BUILT), lang)
+  txt <- if (lang == "en") paste0(
+    "<b>Data source.</b> The procurement data come from GuateCompras, Guatemala's public ",
+    "procurement system, published as open data under the Open Contracting Data Standard ",
+    "(OCDS) by the Ministry of Public Finance. They are downloaded from the Open Contracting ",
+    "Partnership's Data Registry, which mirrors that portal daily (", l1, "; ", l2, "). ",
+    "Municipal boundaries are from OCHA/CONRED (2019). The data are refreshed once a month; ",
+    "last updated: ", upd, ". Period: ", per,
+    if (pre) paste0(", plus incomplete records from ", format(DATA_FROM, "%Y"), " to ", COMPLETE_FROM - 1L),
+    ". All calculations are the author's and are not official figures; this app is not ",
+    "affiliated with GuateCompras or the Ministry of Public Finance. Where there is any ",
+    "discrepancy, the information published on GuateCompras prevails. Author: Diego Romero.")
+  else paste0(
+    "<b>Fuente de los datos.</b> Los datos de contrataciones provienen de GuateCompras, el ",
+    "sistema de contrataciones y adquisiciones del Estado de Guatemala, publicados en formato ",
+    "abierto bajo el Estándar de Datos de Contrataciones Abiertas (OCDS) por el Ministerio de ",
+    "Finanzas Públicas. Se descargan del Registro de Datos del Open Contracting Partnership, ",
+    "que replica ese portal a diario (", l1, "; ", l2, "). Los límites municipales son de ",
+    "OCHA/CONRED (2019). Los datos se actualizan una vez al mes; última actualización: ", upd,
+    ". Período: ", per,
+    if (pre) paste0(", más registros incompletos de ", format(DATA_FROM, "%Y"), " a ", COMPLETE_FROM - 1L),
+    ". Los cálculos son del autor y no constituyen cifras oficiales; esta aplicación no está ",
+    "afiliada a GuateCompras ni al Ministerio de Finanzas Públicas. Si hay discrepancias, ",
+    "prevalece la información publicada en GuateCompras. Elaboración: Diego Romero.")
+  div(class = "app-footer", HTML(txt))
 }
 
 # ============================== UI =========================================
 ui <- page_fluid(
+  title = "Guatecompras Data Project",
   theme = bs_theme(version = 5, primary = "#1f6feb"),
   tags$head(tags$style(HTML("
     body { overflow-y: auto; }
@@ -354,6 +603,36 @@ ui <- page_fluid(
     /* Graph fills the space that's left, but never collapses to a sliver. */
     #net { height: calc(100vh - 520px) !important; min-height: 460px !important; }
     #map { background:#eef2f6; border-radius:6px; }
+    .app-footer { border-top:1px solid #d0d7de; margin:18px 0 10px; padding-top:8px;
+                  color:#57606a; font-size:0.78rem; line-height:1.4; }
+    .app-footer a { color:#1f6feb; }
+    .map-hist-title { font-size:0.84rem; font-weight:600; color:#24324a; margin:8px 0 0; }
+    /* Browser-style tabs (old Chrome): grey strip, rounded tabs, the active tab is
+       white and joins the page below it with curved shoulders. */
+    .nav-tabs { background:#dee1e6; padding:8px 10px 0; gap:3px; border-bottom:1px solid #c3c7cd;
+                border-radius:10px 10px 0 0; flex-wrap:nowrap; }
+    .nav-tabs .nav-item { margin-bottom:0; }
+    .nav-tabs .nav-link { position:relative; border:0; border-radius:10px 10px 0 0;
+                          background:#cdd1d8; color:#4a4f57; padding:8px 24px; font-size:0.92rem;
+                          margin-bottom:0; white-space:nowrap; }
+    .nav-tabs .nav-link:hover { background:#e8eaee; color:#202124; }
+    .nav-tabs .nav-link.active { background:#fff; color:#202124; font-weight:600;
+                                 margin-bottom:-1px; padding-bottom:9px; z-index:2; }
+    .nav-tabs .nav-link.active::before, .nav-tabs .nav-link.active::after {
+      content:''; position:absolute; bottom:0; width:10px; height:10px; pointer-events:none; }
+    .nav-tabs .nav-link.active::before { left:-10px;
+      background:radial-gradient(circle at 0 0, transparent 10px, #fff 10.5px); }
+    .nav-tabs .nav-link.active::after { right:-10px;
+      background:radial-gradient(circle at 100% 0, transparent 10px, #fff 10.5px); }
+    .tab-content { border:1px solid #c3c7cd; border-top:0; border-radius:0 0 10px 10px;
+                   padding:12px 14px; background:#fff; }
+    .read-list { margin:4px 0 0; padding-left:20px; }
+    .read-list li { margin:1px 0; }
+    .defs h4 { font-size:1.02rem; font-weight:700; margin:16px 0 4px; color:#24324a; }
+    .defs .def-item { border-left:3px solid #d0d7de; padding:2px 0 2px 10px; margin:8px 0; }
+    .defs .def-name { font-weight:600; color:#24324a; }
+    .defs .def-art  { color:#57606a; font-size:0.8rem; }
+    .defs p { font-size:0.9rem; margin:2px 0; }
     .leaflet-container .legend { max-width:200px; white-space:normal; font-size:11px; line-height:15px; }
     .map-table { font-size:0.78rem; margin-bottom:6px; }
     .map-table th { white-space:normal; vertical-align:bottom; }
@@ -375,7 +654,7 @@ ui <- page_fluid(
       radioButtons("lang", NULL, c("Español" = "es", "English" = "en"),
                    selected = "es", inline = TRUE)))
   ),
-  navset_pill(
+  navset_tab(
     id = "tab",
 
     # ---- TAB 1: buyer-contractor network ------------------------------------
@@ -407,10 +686,18 @@ ui <- page_fluid(
             column(5, uiOutput("map_year_ui")),
             column(7, uiOutput("map_note_ui")))),
       fluidRow(
-        column(6, leafletOutput("map", height = "560px")),
+        column(6, leafletOutput("map", height = "560px"), uiOutput("map_hist")),
         column(6, uiOutput("map_info")))
+    ),
+
+    # ---- TAB 3: definitions -------------------------------------------------
+    nav_panel(
+      title = uiOutput("tab_defs_title", inline = TRUE), value = "defs",
+      uiOutput("defs_ui")
     )
-  )
+  ),
+
+  uiOutput("footer_ui")
 )
 
 # ============================== SERVER =====================================
@@ -428,7 +715,8 @@ server <- function(input, output, session) {
   output$view_desc <- renderUI({
     t <- tr()
     div(class = "view-desc",
-        switch(mode(), main = t$desc_main, contractors = t$desc_contractors))
+        switch(mode(), main = t$desc_main, contractors = t$desc_contractors),
+        read_bullets(input$lang %||% "es"))
   })
 
   # Re-label the mode buttons when the language changes (labels only; the other
@@ -668,6 +956,8 @@ server <- function(input, output, session) {
   # ============================== MAP TAB ===================================
   output$tab_net_title <- renderUI(tr()$tab_net)
   output$tab_map_title <- renderUI(tr()$tab_map)
+  output$tab_defs_title <- renderUI(tr()$tab_defs)
+  output$defs_ui <- renderUI(defs_ui(input$lang %||% "es"))
   output$map_desc_ui <- renderUI(div(class = "view-desc", tr()$map_desc))
   output$map_note_ui <- renderUI({
     yr <- map_yrs()
@@ -728,6 +1018,19 @@ server <- function(input, output, session) {
         addGeoJSON(map_outline(pc), layerId = "sel")
     }
   })
+
+  # Histogram under the map: municipalities per colour bin (same bins as the map)
+  output$map_hist <- renderUI({
+    t <- tr(); sh <- muni_share()
+    sh <- sh[!is.na(share)]
+    bin  <- pmin(findInterval(sh$share, MAP_BINS), length(MAP_PAL))
+    vals <- c(tabulate(bin, nbins = length(MAP_PAL)), N_MUNI - nrow(sh))
+    nodata <- if (identical(input$lang, "en")) "No data" else "Sin datos"
+    tagList(div(class = "map-hist-title", t$hist_title),
+            map_hist_svg(vals, c(MAP_BIN_LABELS, nodata), c(MAP_PAL, MAP_NA)))
+  })
+
+  output$footer_ui <- renderUI(footer_ui(input$lang %||% "es"))
 
   # Table for the clicked municipality: procedures by modality (rows) and outcome
   # (columns), for the chosen years.
