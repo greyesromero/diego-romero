@@ -22,6 +22,11 @@
       {% endif %}
     </h2>
     {% if post.excerpt %}<p class="archive__item-excerpt" itemprop="description">{{ post.excerpt | markdownify }}</p>{% endif %}
-    {% if post.citation %}<p class="archive__item-excerpt" itemprop="description"><strong>Abstract.</strong> {{ post.citation }}{% endif %}
+    {% if post.citation %}
+      <details class="abstract-toggle">
+        <summary class="btn btn--primary btn--small"><span class="abs-show">Click for Abstract</span><span class="abs-hide">Hide Abstract</span></summary>
+        <p class="archive__item-excerpt abstract-text" itemprop="description">{{ post.citation }}</p>
+      </details>
+    {% endif %}
   </article>
 </div>
