@@ -3,6 +3,7 @@ title: "Research Design"
 collection: teaching
 type: "Utah State University"
 category: courses
+order: 7
 permalink: /teaching/research-design/
 venue: "Taught: Fall 2024"
 

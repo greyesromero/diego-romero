@@ -41,3 +41,13 @@
     "vendor/font-awesome/brands",
     "vendor/magnific-popup/magnific-popup"
 ;
+
+/* "Click for Abstract" button (research page): native <details>, no JavaScript */
+.abstract-toggle { margin: 0.4em 0 1em; }
+.abstract-toggle > summary { display: inline-block; cursor: pointer; list-style: none; }
+.abstract-toggle > summary::-webkit-details-marker { display: none; }
+.abstract-toggle > summary::marker { content: ""; }
+.abstract-toggle .abs-hide { display: none; }
+.abstract-toggle[open] .abs-show { display: none; }
+.abstract-toggle[open] .abs-hide { display: inline; }
+.abstract-toggle .abstract-text { margin-top: 0.8em; }
